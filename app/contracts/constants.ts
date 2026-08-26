@@ -13,7 +13,7 @@ export const ErrorMessages = {
   insufficientRole: "权限不足",
 } as const;
 
-// ── 可选 AI 模型（Kimi 开放平台 + DeepSeek）─────────────────
+// ── 可选 AI 模型（Kimi 开放平台 + DeepSeek + 小米 MiMo）──────
 // 注：kimi-k2.5 已停止向新用户开放（2026-08-31 全线下线），故不在列表中
 export const AI_MODELS = [
   {
@@ -45,6 +45,18 @@ export const AI_MODELS = [
     name: "DeepSeek V4 Pro",
     desc: "旗舰推理，1.6T MoE，复杂分析与代码任务最强",
     provider: "deepseek",
+  },
+  {
+    id: "mimo-v2.5-pro",
+    name: "MiMo V2.5 Pro",
+    desc: "小米旗舰，1M 上下文，长程推理与智能体任务最强",
+    provider: "mimo",
+  },
+  {
+    id: "mimo-v2.5",
+    name: "MiMo V2.5",
+    desc: "小米全模态主力，1M 上下文，效果好且价格便宜",
+    provider: "mimo",
   },
 ] as const;
 

@@ -7,6 +7,7 @@ import { createContext } from "./context";
 import { env } from "./lib/env";
 import { createOAuthCallbackHandler } from "./kimi/auth";
 import { startSchedulers } from "./services/auto-tasks";
+import { ensureSchemaColumns } from "./schema-sync";
 import { Paths } from "@contracts/constants";
 
 const app = new Hono<{ Bindings: HttpBindings }>();
@@ -29,6 +30,7 @@ if (env.isProduction) {
   const { serve } = await import("@hono/node-server");
   const { serveStaticFiles } = await import("./lib/vite");
   serveStaticFiles(app);
+  await ensureSchemaColumns().catch((e) => console.error("[schema-sync] 失败：", e));
   startSchedulers();
 
   const port = parseInt(process.env.PORT || "3000");

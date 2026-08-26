@@ -3,15 +3,20 @@ import { providerOf } from "../ai";
 import { userSettings } from "../../db/schema";
 import { getDb } from "./connection";
 
-/** 按模型取对应平台的 API Key（Kimi / DeepSeek） */
+/** 按模型取对应平台的 API Key（Kimi / DeepSeek / 小米 MiMo） */
 export function apiKeyForModel(
-  settings: { moonshotApiKey: string | null; deepseekApiKey: string | null } | null,
+  settings: {
+    moonshotApiKey: string | null;
+    deepseekApiKey: string | null;
+    mimoApiKey: string | null;
+  } | null,
   model: string,
 ): string {
   if (!settings) return "";
-  return providerOf(model) === "deepseek"
-    ? (settings.deepseekApiKey ?? "")
-    : (settings.moonshotApiKey ?? "");
+  const provider = providerOf(model);
+  if (provider === "deepseek") return settings.deepseekApiKey ?? "";
+  if (provider === "mimo") return settings.mimoApiKey ?? "";
+  return settings.moonshotApiKey ?? "";
 }
 
 export async function getSettings(userId: number) {
@@ -39,6 +44,7 @@ export async function patchSettings(
       typeof userSettings.$inferInsert,
       | "moonshotApiKey"
       | "deepseekApiKey"
+      | "mimoApiKey"
       | "defaultModel"
       | "lastSummaryAt"
       | "autoSummaryId"
