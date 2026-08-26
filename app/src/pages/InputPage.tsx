@@ -1,6 +1,7 @@
 import { useRef, useState } from "react";
 import { useNavigate } from "react-router";
 import { trpc } from "@/providers/trpc";
+import { useDefaultModel } from "@/hooks/use-default-model";
 import { AI_MODELS } from "@contracts/constants";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -75,7 +76,7 @@ export default function InputPage() {
 
   const [title, setTitle] = useState("");
   const [content, setContent] = useState("");
-  const [model, setModel] = useState<AiModelId>("kimi-k2.6");
+  const [model, setModel] = useDefaultModel();
   const [autoGist, setAutoGist] = useState(true);
   const [files, setFiles] = useState<AttachedFile[]>([]);
   const [reading, setReading] = useState(false);
@@ -255,6 +256,12 @@ export default function InputPage() {
                   ))}
                   <div className="px-2 py-1 text-xs text-muted-foreground">DeepSeek</div>
                   {AI_MODELS.filter((m) => m.provider === "deepseek").map((m) => (
+                    <SelectItem key={m.id} value={m.id}>
+                      {m.name}
+                    </SelectItem>
+                  ))}
+                  <div className="px-2 py-1 text-xs text-muted-foreground">小米 MiMo</div>
+                  {AI_MODELS.filter((m) => m.provider === "mimo").map((m) => (
                     <SelectItem key={m.id} value={m.id}>
                       {m.name}
                     </SelectItem>
