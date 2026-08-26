@@ -5,7 +5,7 @@ import { records } from "../db/schema";
 import { authedQuery, createRouter } from "./middleware";
 import { getDb } from "./queries/connection";
 import { ensureSettings, patchSettings, apiKeyForModel } from "./queries/settings";
-import { providerOf } from "./ai";
+import { providerOf, providerLabel } from "./ai";
 import { generateGist, getWindowRecords, refineGist } from "./services/ai-tasks";
 import { maybeRunAutoSummary } from "./services/auto-tasks";
 import { reconcileRecord, type ReconcileRelation } from "./services/principles";
@@ -16,6 +16,8 @@ const modelSchema = z.enum([
   "kimi-k2.7-code",
   "deepseek-v4-flash",
   "deepseek-v4-pro",
+  "mimo-v2.5-pro",
+  "mimo-v2.5",
 ]);
 
 export const recordRouter = createRouter({
@@ -63,7 +65,7 @@ export const recordRouter = createRouter({
       let relations: ReconcileRelation[] = [];
       if (input.autoGist) {
         if (!apiKeyForModel(settings, input.model)) {
-          gistError = `未配置 ${providerOf(input.model) === "deepseek" ? "DeepSeek" : "Kimi"} 的 API Key，仅保存了原文`;
+          gistError = `未配置 ${providerLabel(providerOf(input.model))} 的 API Key，仅保存了原文`;
         } else {
           try {
             await generateGist({ userId: ctx.user.id, recordId, model: input.model });
@@ -119,7 +121,7 @@ export const recordRouter = createRouter({
     .mutation(async ({ ctx, input }) => {
       const settings = await ensureSettings(ctx.user.id);
       if (!apiKeyForModel(settings, input.model)) {
-        const label = providerOf(input.model) === "deepseek" ? "DeepSeek" : "Kimi";
+        const label = providerLabel(providerOf(input.model));
         throw new TRPCError({
           code: "PRECONDITION_FAILED",
           message: `请先到「设置」页配置 ${label} API Key`,
@@ -162,7 +164,7 @@ export const recordRouter = createRouter({
     .mutation(async ({ ctx, input }) => {
       const settings = await ensureSettings(ctx.user.id);
       if (!apiKeyForModel(settings, input.model)) {
-        const label = providerOf(input.model) === "deepseek" ? "DeepSeek" : "Kimi";
+        const label = providerLabel(providerOf(input.model));
         throw new TRPCError({
           code: "PRECONDITION_FAILED",
           message: `请先到「设置」页配置 ${label} API Key`,
@@ -219,7 +221,7 @@ export const recordRouter = createRouter({
       windowSince: window[0]?.createdAt ?? null,
       lastSummaryAt: fresh.lastSummaryAt,
       autoDraft,
-      hasApiKey: !!(fresh.moonshotApiKey || fresh.deepseekApiKey),
+      hasApiKey: !!(fresh.moonshotApiKey || fresh.deepseekApiKey || fresh.mimoApiKey),
       defaultModel: fresh.defaultModel,
     };
   }),
@@ -230,11 +232,13 @@ export const recordRouter = createRouter({
     const mask = (k: string | null) =>
       k ? `${k.slice(0, 6)}••••${k.slice(-4)}` : null;
     return {
-      hasApiKey: !!(s.moonshotApiKey || s.deepseekApiKey),
+      hasApiKey: !!(s.moonshotApiKey || s.deepseekApiKey || s.mimoApiKey),
       hasMoonshotKey: !!s.moonshotApiKey,
       hasDeepseekKey: !!s.deepseekApiKey,
+      hasMimoKey: !!s.mimoApiKey,
       apiKeyPreview: mask(s.moonshotApiKey),
       deepseekKeyPreview: mask(s.deepseekApiKey),
+      mimoKeyPreview: mask(s.mimoApiKey),
       defaultModel: s.defaultModel,
       lastSummaryAt: s.lastSummaryAt,
     };
@@ -245,6 +249,7 @@ export const recordRouter = createRouter({
       z.object({
         moonshotApiKey: z.string().max(200).optional(),
         deepseekApiKey: z.string().max(200).optional(),
+        mimoApiKey: z.string().max(200).optional(),
         defaultModel: modelSchema.optional(),
       }),
     )
@@ -255,6 +260,9 @@ export const recordRouter = createRouter({
       }
       if (input.deepseekApiKey !== undefined && input.deepseekApiKey !== "") {
         data.deepseekApiKey = input.deepseekApiKey.trim();
+      }
+      if (input.mimoApiKey !== undefined && input.mimoApiKey !== "") {
+        data.mimoApiKey = input.mimoApiKey.trim();
       }
       if (input.defaultModel) data.defaultModel = input.defaultModel;
       await patchSettings(ctx.user.id, data);

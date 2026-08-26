@@ -30,6 +30,8 @@ const modelSchema = z.enum([
   "kimi-k2.7-code",
   "deepseek-v4-flash",
   "deepseek-v4-pro",
+  "mimo-v2.5-pro",
+  "mimo-v2.5",
 ]);
 
 export const kbRouter = createRouter({

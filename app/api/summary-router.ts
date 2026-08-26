@@ -14,6 +14,8 @@ const modelSchema = z.enum([
   "kimi-k2.7-code",
   "deepseek-v4-flash",
   "deepseek-v4-pro",
+  "mimo-v2.5-pro",
+  "mimo-v2.5",
 ]);
 
 /** 总结被采纳后，与经验库对账（失败不影响主流程） */

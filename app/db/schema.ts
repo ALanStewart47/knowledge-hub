@@ -175,6 +175,7 @@ export const userSettings = mysqlTable("user_settings", {
     .unique(),
   moonshotApiKey: text("moonshotApiKey"),
   deepseekApiKey: text("deepseekApiKey"),
+  mimoApiKey: text("mimoApiKey"),
   defaultModel: varchar("defaultModel", { length: 100 })
     .default("kimi-k2.6")
     .notNull(),
