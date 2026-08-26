@@ -1,0 +1,178 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --background: 0 0% 100%;
+    --foreground: 240 10% 3.9%;
+    --card: 0 0% 100%;
+    --card-foreground: 240 10% 3.9%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 240 10% 3.9%;
+    --primary: 240 5.9% 10%;
+    --primary-foreground: 0 0% 98%;
+    --secondary: 240 4.8% 95.9%;
+    --secondary-foreground: 240 5.9% 10%;
+    --muted: 240 4.8% 95.9%;
+    --muted-foreground: 240 3.8% 46.1%;
+    --accent: 240 4.8% 95.9%;
+    --accent-foreground: 240 5.9% 10%;
+    --destructive: 0 84.2% 60.2%;
+    --destructive-foreground: 0 0% 98%;
+    --border: 240 5.9% 90%;
+    --input: 240 5.9% 90%;
+    --ring: 240 5.9% 10%;
+    --radius: 0.625rem;
+    --sidebar-background: 0 0% 98%;
+    --sidebar-foreground: 240 5.3% 26.1%;
+    --sidebar-primary: 240 5.9% 10%;
+    --sidebar-primary-foreground: 0 0% 98%;
+    --sidebar-accent: 240 4.8% 95.9%;
+    --sidebar-accent-foreground: 240 5.9% 10%;
+    --sidebar-border: 220 13% 91%;
+    --sidebar-ring: 217.2 91.2% 59.8%;
+  }
+
+  .dark {
+    --background: 150 10% 3%;
+    --foreground: 0 0% 98%;
+    --card: 150 10% 3%;
+    --card-foreground: 0 0% 98%;
+    --popover: 150 10% 4%;
+    --popover-foreground: 0 0% 98%;
+    --primary: 152 60% 52%;
+    --primary-foreground: 150 20% 5%;
+    --secondary: 150 8% 14%;
+    --secondary-foreground: 0 0% 98%;
+    --muted: 150 8% 14%;
+    --muted-foreground: 150 5% 62%;
+    --accent: 150 8% 14%;
+    --accent-foreground: 0 0% 98%;
+    --destructive: 0 62.8% 30.6%;
+    --destructive-foreground: 0 0% 98%;
+    --border: 150 8% 14%;
+    --input: 150 8% 14%;
+    --ring: 152 60% 52%;
+    --sidebar-background: 150 12% 5%;
+    --sidebar-foreground: 240 4.8% 95.9%;
+    --sidebar-primary: 224.3 76.3% 48%;
+    --sidebar-primary-foreground: 0 0% 100%;
+    --sidebar-accent: 240 3.7% 15.9%;
+    --sidebar-accent-foreground: 240 4.8% 95.9%;
+    --sidebar-border: 240 3.7% 15.9%;
+    --sidebar-ring: 217.2 91.2% 59.8%;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+  html {
+    background: #040705;
+  }
+  body {
+    @apply text-foreground;
+    background: transparent; /* 让赛博雨幕 canvas 透出来 */
+    /* 阅读友好的字体栈：中文优先系统黑体，英文用衬线感较弱的系统无衬线 */
+    font-family:
+      ui-sans-serif,
+      system-ui,
+      -apple-system,
+      "Segoe UI",
+      Roboto,
+      "PingFang SC",
+      "Hiragino Sans GB",
+      "Microsoft YaHei",
+      "Noto Sans CJK SC",
+      sans-serif;
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+}
+
+@layer components {
+  /* ── 赛博雨幕氛围：卡片与侧边栏加玻璃感 ─────────────── */
+  .dark [data-slot="card"] {
+    background: hsl(var(--card) / 0.6);
+    backdrop-filter: blur(5px);
+  }
+  .dark [data-slot="sidebar-inner"] {
+    background: hsl(var(--sidebar-background) / 0.78);
+    backdrop-filter: blur(8px);
+  }
+
+  /* ── 阅读区容器：收窄行长 + 正文字号 ─────────────────── */
+  .reading-body {
+    max-width: 42rem; /* 约 42 个汉字/行，符合 45-75 字符最佳行长 */
+    font-size: 0.9375rem; /* 15px，介于 14-16 之间 */
+    line-height: 1.75;
+    color: hsl(var(--foreground) / 0.92);
+  }
+
+  /* ── Markdown 排版优化（配合 @tailwindcss/typography）── */
+  .prose-reading {
+    /* 标题层级分明 */
+    --tw-prose-body: hsl(var(--foreground) / 0.88);
+    --tw-prose-headings: hsl(var(--foreground));
+    --tw-prose-lead: hsl(var(--muted-foreground));
+    --tw-prose-links: hsl(var(--foreground));
+    --tw-prose-bold: hsl(var(--foreground));
+    --tw-prose-counters: hsl(var(--muted-foreground));
+    --tw-prose-bullets: hsl(var(--muted-foreground));
+    --tw-prose-hr: hsl(var(--border));
+    --tw-prose-quotes: hsl(var(--foreground) / 0.9);
+    --tw-prose-quote-borders: hsl(var(--border));
+    --tw-prose-captions: hsl(var(--muted-foreground));
+    --tw-prose-code: hsl(var(--foreground));
+    --tw-prose-pre-code: hsl(var(--foreground) / 0.9);
+    --tw-prose-pre-bg: hsl(var(--muted) / 0.5);
+    --tw-prose-th-borders: hsl(var(--border));
+    --tw-prose-td-borders: hsl(var(--border));
+  }
+  .prose-reading :where(h2):not(:where([class~="not-prose"] *)) {
+    margin-top: 2em;
+    padding-bottom: 0.35em;
+    border-bottom: 1px solid hsl(var(--border));
+    letter-spacing: -0.01em;
+  }
+  .prose-reading :where(h3):not(:where([class~="not-prose"] *)) {
+    margin-top: 1.8em;
+  }
+  .prose-reading :where(p, li):not(:where([class~="not-prose"] *)) {
+    line-height: 1.8;
+  }
+  .prose-reading :where(li + li):not(:where([class~="not-prose"] *)) {
+    margin-top: 0.4em;
+  }
+  .prose-reading :where(blockquote):not(:where([class~="not-prose"] *)) {
+    font-style: normal;
+    border-left-width: 3px;
+    padding-left: 1em;
+    color: hsl(var(--foreground) / 0.75);
+  }
+  .prose-reading :where(code):not(:where([class~="not-prose"] *)) {
+    font-size: 0.85em;
+    padding: 0.15em 0.35em;
+    border-radius: 4px;
+    background: hsl(var(--muted));
+  }
+  .prose-reading :where(pre):not(:where([class~="not-prose"] *)) {
+    border-radius: 8px;
+    border: 1px solid hsl(var(--border));
+    font-size: 0.8125rem;
+    line-height: 1.7;
+  }
+  .prose-reading :where(a):not(:where([class~="not-prose"] *)) {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    text-decoration-color: hsl(var(--muted-foreground) / 0.4);
+    transition: text-decoration-color 0.15s;
+  }
+  .prose-reading :where(a:hover):not(:where([class~="not-prose"] *)) {
+    text-decoration-color: hsl(var(--foreground));
+  }
+}
