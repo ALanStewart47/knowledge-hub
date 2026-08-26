@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { trpc } from "@/providers/trpc";
+import { useDefaultModel } from "@/hooks/use-default-model";
 import { AI_MODELS, MODEL_NAME_MAP, type AiModelId } from "@contracts/constants";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -41,7 +42,7 @@ export default function RecordDetailDialog({
     { id: recordId! },
     { enabled: recordId !== null },
   );
-  const [model, setModel] = useState<AiModelId>("kimi-k2.6");
+  const [model, setModel] = useDefaultModel();
   const [feedback, setFeedback] = useState("");
   const [showFeedback, setShowFeedback] = useState(false);
 

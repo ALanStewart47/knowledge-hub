@@ -1,6 +1,7 @@
 import { useState } from "react";
 import Markdown from "react-markdown";
 import { trpc } from "@/providers/trpc";
+import { useDefaultModel } from "@/hooks/use-default-model";
 import { AI_MODELS, MODEL_NAME_MAP, type AiModelId } from "@contracts/constants";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -37,7 +38,7 @@ export default function SummariesPage() {
   const state = trpc.record.summaryState.useQuery();
   const list = trpc.summary.list.useQuery();
 
-  const [model, setModel] = useState<AiModelId>("kimi-k2.6");
+  const [model, setModel] = useDefaultModel();
   const [dialogOpen, setDialogOpen] = useState(false);
   const [expanded, setExpanded] = useState<number | null>(null);
 
@@ -95,6 +96,12 @@ export default function SummariesPage() {
                   {m.name}
                 </SelectItem>
               ))}
+              <div className="px-2 py-1 text-xs text-muted-foreground">小米 MiMo</div>
+              {AI_MODELS.filter((m) => m.provider === "mimo").map((m) => (
+                <SelectItem key={m.id} value={m.id}>
+                  {m.name}
+                </SelectItem>
+              ))}
             </SelectContent>
           </Select>
           <Button
@@ -112,7 +119,7 @@ export default function SummariesPage() {
         <Card className="border-amber-500/40 bg-amber-500/5">
           <CardContent className="flex items-center gap-3 py-4 text-sm">
             <TriangleAlert className="h-5 w-5 shrink-0 text-amber-500" />
-            未配置 Kimi API Key，无法生成总结。请先到「设置」页配置。
+            未配置 API Key，无法生成总结。请先到「设置」页配置。
           </CardContent>
         </Card>
       )}

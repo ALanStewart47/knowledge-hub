@@ -19,6 +19,7 @@ export default function SettingsPage() {
   const settings = trpc.record.getSettings.useQuery();
   const [apiKey, setApiKey] = useState("");
   const [deepseekKey, setDeepseekKey] = useState("");
+  const [mimoKey, setMimoKey] = useState("");
   const [model, setModel] = useState<AiModelId>("kimi-k2.6");
 
   useEffect(() => {
@@ -30,6 +31,7 @@ export default function SettingsPage() {
       toast.success("设置已保存");
       setApiKey("");
       setDeepseekKey("");
+      setMimoKey("");
       await utils.record.invalidate();
     },
     onError: (e) => toast.error(e.message),
@@ -42,7 +44,7 @@ export default function SettingsPage() {
       <div>
         <h1 className="text-2xl font-semibold tracking-tight">设置</h1>
         <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">
-          AI 能力的密钥与默认模型。支持 Kimi 和 DeepSeek 两家，可只配一家，调用时按所选模型自动路由。
+          AI 能力的密钥与默认模型。支持 Kimi、DeepSeek、小米 MiMo 三家，可只配其中几家，调用时按所选模型自动路由。
         </p>
       </div>
 
@@ -106,6 +108,35 @@ export default function SettingsPage() {
 
       <Card>
         <CardHeader>
+          <CardTitle className="text-base">小米 MiMo API Key</CardTitle>
+        </CardHeader>
+        <CardContent className="space-y-3">
+          <p className="text-sm text-muted-foreground">
+            用于调用小米 MiMo 系列模型（V2.5 Pro / V2.5）。到
+            <span className="mx-1 font-medium text-foreground">platform.xiaomimimo.com</span>
+            创建 API Key。同样只保存在服务端。
+          </p>
+          <div className="space-y-2">
+            <Label>
+              当前状态：
+              {d?.hasMimoKey ? (
+                <span className="ml-1 text-emerald-500">已配置（{d.mimoKeyPreview}）</span>
+              ) : (
+                <span className="ml-1 text-amber-500">未配置</span>
+              )}
+            </Label>
+            <Input
+              type="password"
+              value={mimoKey}
+              onChange={(e) => setMimoKey(e.target.value)}
+              placeholder={d?.hasMimoKey ? "输入新 Key 可覆盖" : "sk-..."}
+            />
+          </div>
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardHeader>
           <CardTitle className="text-base">默认模型</CardTitle>
         </CardHeader>
         <CardContent className="space-y-2">
@@ -134,6 +165,7 @@ export default function SettingsPage() {
           save.mutate({
             moonshotApiKey: apiKey.trim() || undefined,
             deepseekApiKey: deepseekKey.trim() || undefined,
+            mimoApiKey: mimoKey.trim() || undefined,
             defaultModel: model,
           })
         }
