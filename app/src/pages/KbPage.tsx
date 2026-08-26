@@ -1,6 +1,7 @@
 import { useState } from "react";
 import Markdown from "react-markdown";
 import { trpc } from "@/providers/trpc";
+import { useDefaultModel } from "@/hooks/use-default-model";
 import { AI_MODELS, type AiModelId } from "@contracts/constants";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -87,7 +88,7 @@ export default function KbPage() {
   const overview = trpc.kb.overview.useQuery();
   const reports = trpc.kb.weeklyReports.useQuery();
   const principles = trpc.kb.principles.useQuery();
-  const [model, setModel] = useState<AiModelId>("kimi-k2.6");
+  const [model, setModel] = useDefaultModel();
   const [activeCat, setActiveCat] = useState<number | null>(null);
   const [showUnclassified, setShowUnclassified] = useState(false);
   const [detailId, setDetailId] = useState<number | null>(null);
@@ -191,6 +192,12 @@ export default function KbPage() {
               ))}
               <div className="px-2 py-1 text-xs text-muted-foreground">DeepSeek</div>
               {AI_MODELS.filter((m) => m.provider === "deepseek").map((m) => (
+                <SelectItem key={m.id} value={m.id}>
+                  {m.name}
+                </SelectItem>
+              ))}
+              <div className="px-2 py-1 text-xs text-muted-foreground">小米 MiMo</div>
+              {AI_MODELS.filter((m) => m.provider === "mimo").map((m) => (
                 <SelectItem key={m.id} value={m.id}>
                   {m.name}
                 </SelectItem>
